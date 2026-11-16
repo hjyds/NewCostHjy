@@ -109,7 +109,7 @@ function AddPhoneBillOnePatiByUserCode(userCode) {
     }
     if (objPat == null) return
 
-    let docList = ["龙注伊", "毛西瑞"];
+    let docList = ["龙注伊", "毛西瑞","蒋露","王小英"];
     let homeRehabilitationStringLst = [
         "缩唇呼吸，腹式呼吸，深吸慢呼，慢走，练八段锦。",
         "进行胸廓放松训练，咳嗽训练等。",
@@ -131,8 +131,8 @@ function AddPhoneBillOnePatiByUserCode(userCode) {
     oneData.rehabilitationNum = objPat.rehabilitationNum;
     oneData.userId = objPat.id;
 
-    const startDate = '2025-07-06T00:00:00';
-    const endDate = '2025-07-25T23:59:59';
+    const startDate = '2026-01-07T00:00:00';
+    const endDate = '2026-01-07T23:59:59';
 
     const randomDate = getRandomDate(startDate, endDate);
     const formattedDate = formatDate(randomDate); 
@@ -141,7 +141,7 @@ function AddPhoneBillOnePatiByUserCode(userCode) {
     oneData.homeRehabilitationString = homeRehabilitationStringLst[lngIndx];
     oneData.psychologyString = psychologyStringLst[lngIndx];
     oneData.suggest = suggestLst[lngIndx];
-    lngIndx = myFunction(0, 1);//两个选项的，随机取一个
+    lngIndx = myFunction(0, 3);//两个选项的，随机取一个
     oneData.doctorName[0] = docList[lngIndx];
     oneData.hasSelfEvaluation = myFunction(0, 1);
     oneData.hasSatisfaction = 0;
@@ -183,7 +183,7 @@ function DocFunText() {
 
     //let objData = GetPatiIdInfoList();
     let docList = ["何先佳", "龙注伊", "毛西瑞"];
-    docList = ["龙注伊", "毛西瑞"];//医生发生了变化
+    docList = ["龙注伊", "毛西瑞", "蒋露", "王小英"];//医生发生了变化
     let homeRehabilitationStringLst = [
         "缩唇呼吸，腹式呼吸，深吸慢呼，慢走，练八段锦。",
         "进行胸廓放松训练，咳嗽训练等。",
@@ -264,7 +264,7 @@ function DocFunText() {
         oneData.psychologyString = psychologyStringLst[lngIndx];
         oneData.suggest = suggestLst[lngIndx];
 
-        lngIndx = myFunction(0, 1);//两个选项的，随机取一个
+        lngIndx = myFunction(0, 3);//两个选项的，随机取一个
         oneData.doctorName[0] = docList[lngIndx];
 
 

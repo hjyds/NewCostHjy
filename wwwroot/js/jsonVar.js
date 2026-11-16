@@ -417,3 +417,159 @@ page.onLoaded = (pageContent) => {
 
 
 }
+return window.ReLoadLogListInfo();
+
+
+
+
+
+window.ReLoadLogListInfo = function () {
+    var input = {
+        "resTypeId": "a1a1e206-2172-725f-859c-a251566a79a3",
+        "viewId": "01a1e206-f5d9-7d35-a6b6-ba165eda30a8",
+        "row": 0,
+        "source": "资源类型"
+    };
+
+    let flterItem = [];
+
+    let flterVal = $(`div[data-id="com_8ssx9m8iopw"] zl-container`)[0].firstChild.data;
+    //工作站
+    let workStation = flterVal["01a1d8ee-e845-7d47-a502-8f34da1665f3"];
+    if (workStation) {
+        flterItem.push({
+            "relId": "01a1e206-231b-70af-8d08-41af4eb662c3",
+            "compare": "=",
+            "val": workStation
+        })
+    }
+
+    //用户名   LWCS
+    let userName = flterVal["01a1d8ee-e849-7a39-9caf-0eafc05f2a4f"];
+    if (userName) {
+        flterItem.push({
+            "relId": "01a1e206-2316-74ee-8346-98f414164392",
+            "compare": "=",
+            "val": userName
+        });
+    }
+
+    //系统
+    let system = flterVal["01a1d8ee-e849-746c-99ed-b855cd566d26"];
+    if (system) {
+        flterItem.push({
+            "relId": "01a1e206-231c-7441-b547-7ebf0c1af693",
+            "compare": "=",
+            "val": system
+        })
+    }
+
+    //模块
+    let moduleNum = flterVal["01a1d8ee-e84a-70a1-8611-ca5aa25f94db"];
+    if (moduleNum) {
+        flterItem.push({
+            "relId": "01a1e206-2325-7f63-a076-baa4f77fc7b5",
+            "compare": "=",
+            "val": moduleNum
+        })
+    }
+
+    //功能id
+    let functionId = flterVal["01a1d8ee-e84a-71ad-858d-0bad87a3b021"];
+    if (functionId) {
+        flterItem.push({
+            "relId": "01a1e217-15ba-711a-b106-f7bbce12117d",
+            "compare": "=",
+            "val": functionId
+        })
+    }
+
+    //开始时间
+    let startTime = flterVal["01a1d8ee-e84b-7c94-8b8c-a15fc5cceb6e"];
+    if (startTime) {
+        flterItem.push(
+            {
+                "relId": "01a1e23e-8487-7fe7-b779-0236c8f0632e",
+                "compare": "=",
+                "val": startTime
+            }
+        )
+    }
+
+    //结束时间
+    let endTime = flterVal["01a1d8ee-e874-7f81-b0e9-bb801165d1c9"];
+    if (endTime) {
+        flterItem.push(
+            {
+                "relId": "01a1e23e-8487-76c2-adf3-6abb255aea13",
+                "compare": "=",
+                "val": endTime
+            }
+        )
+    }
+
+
+    input.matching = flterItem;
+
+    var ret = HrsServer.Post("/api/FormalResourceDetailRel/GetResourceDetailRelByResTypeIdAndViewId", JSON.stringify(input));
+
+    //加载数据
+    $(`div[data-id="com_0wxx4zc1kzf"] zl-container`)[0].firstChild.data = ret.Data;
+
+    debugger
+}
+
+window.SaveDataTag = function (type) {
+    debugger
+    let selData = $(`div[data-id="com_n0eqkx9h8y"] zl-container zl-qmlist`)[0]?.GetCurrentData();
+    if (!selData) return;
+
+    var data = {
+        "Id_In": selData["01a1e253-9cc4-760d-b56f-c49313025e04"],
+        "是否启用_In": selData["01a1e253-9ce3-7a48-bb61-77e1c0af6f90"],
+        "是否需审核_In": selData["01a1e253-9ce2-749e-88fc-132cab688442"]
+    };
+    switch (type) {
+        case 1:
+            data["是否启用_In"] = 1;
+            break;
+        case 2:
+            data["是否启用_In"] = 0;
+            break;  
+        case 3:
+            data["是否需审核_In"] = 1;
+            break;
+        case 4:
+            data["是否需审核_In"] = 2;
+            break;
+    }
+
+    var datapar = {
+        "name": "Zl_Zlauditlogconfig_Update",
+        "circleid": "ee467177-2400-4e1b-b29f-52a6e4793659",
+        "inargs": data
+    }
+    let url = `/api/DBOperation/Procedure`
+    let strPar = JSON.stringify(datapar)
+    var ret1 = HrsServer.Post(url, strPar)
+
+    return { "OK": 1 };
+}
+//获取客户端信息
+    (async () => {
+        try {
+            const data = await HrsRuningHelper.WebHelperCall(
+                'zlWebClientInterface.clientPCInfo',
+                {
+                    "MsgType": "zlWebClientInterface",
+                    "Action": "clientPCInfo",
+                    "Pars": null
+                },
+                null,
+                5);
+            sessionStorage.setItem("ClientInfo", data);
+            console.log("客户端信息：" + data);
+        } catch (e) { console.error(e); }
+    })();
+
+data = { "machinename": "NOTEBOOK-HJY", "osuser": "Administrator", "ipv4": "192.168.56.1,192.168.33.56", "ipv6": "fe80::61ed:7c78:ba76:7b85%20,fe80::11ba:9406:8b3e:1149%10", "mac": "0A:00:27:00:00:14,9C:EB:E8:80:28:5F" }

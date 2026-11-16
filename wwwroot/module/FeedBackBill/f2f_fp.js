@@ -222,6 +222,7 @@
                 return false;
             }
             _f2f = "1";
+            debugger
             let type = $("#pic_type").attr("data-type");
             let userCode = "";
             let lstName = [];

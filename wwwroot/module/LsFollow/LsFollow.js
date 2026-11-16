@@ -176,8 +176,11 @@
                 debugger
                 layer.close(index)
                 //这点可以读取 dataList 变量的值
-                
-                return;
+                let blnDo = true;
+                debugger
+                if (blnDo) {
+                    return;
+                }
                 layer.close(index)
                 let lstAdr = GetPatiNoAdrList();
                 for (var i = 0; i < lstAdr.length; i++) {

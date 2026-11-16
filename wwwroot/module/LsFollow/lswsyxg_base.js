@@ -134,7 +134,9 @@ function GetPatiIdInfoList(type) {
     //objData = zlGetLS(`https://cqapi.cfkfz.com:28009/admin/follow/list?page=4&limit=500&startTime=2023-04-01+00:00:00&endTime=2023-05-04+23:59:59&followType=`);
 
     if (type === 1) {
+        debugger
         objData = zlGetLS(`https://cqapi.cfkfz.com:28009/admin/follow/list?page=4&limit=500&startTime=2023-04-01+00:00:00&endTime=2023-05-04+23:59:59&followType=`);
+        
         return objData.data.list.map(item => {
             return {
                 id: item.userId,
@@ -5297,7 +5299,15 @@ function GetPostDataMod() {
         "hasPsychology": 1,
         "hasHomeRehabilitation": 1
     }
+    debugger
     if (_f2f === "1") {
+        //面对面随访的图片，大家可以共用一张图
+        var ObjPic = {
+            "name": "ftf.jpg",
+            "key": "luzp390xvusbfrwdgul1.jpg",
+            "url": "https://prsstorage-1258926361.cos.ap-chongqing.myqcloud.com/luzp390xvusbfrwdgul1.jpg"
+        };
+
         objPat = {
             "hasMobility": 0,
             "hasAppetite": 0,
@@ -5305,7 +5315,7 @@ function GetPostDataMod() {
             "siteName": "重庆市永川区来苏镇尘肺病康复站",
             "userCode": "5002010123",
             "storageList": [
-                "{\"name\":\"周成禄_hjy.jpg\",\"key\":\"4ub8nhvyhjbl0fcfg7uo.jpg\",\"url\":\"https://prsstorage-1258926361.cos.ap-chongqing.myqcloud.com/4ub8nhvyhjbl0fcfg7uo.jpg\"}"
+                "{\"name\":\"周成禄_hjy.jpg\",\"key\":\"4ub8nhvyhjbl0fcfg7uo.jpg\",\"url\":\"https://prsstorage-1258926361.cos.ap-chongqing.myqcloud.com/luzp390xvusbfrwdgul1.jpg\"}"
             ],
             "doctorName": [
                 "龙注伊"
@@ -5314,7 +5324,7 @@ function GetPostDataMod() {
             "id": 148793,
             "hasSleeping": 0,
             "hasSelfEvaluation": 0,
-            "address": "11111",
+            "address": "来苏镇尘肺康复站",
             "hasOccupation": 0,
             "followType": 2,
             "diagnoseResult": "煤工尘肺  一期",
@@ -5322,11 +5332,11 @@ function GetPostDataMod() {
             "hasRehabilitation": 1,
             "hasHospitalized": 0,
             "updateTime": "2024-02-23 10:34:50",
-            "suggest": "1",
+            "suggest": "低盐低脂高蛋白饮食",
             "homeRehabilitationString": "1234",
             "userId": 77603,
             "hasSmoking": 0,
-            "demand": "1",
+            "demand": "建议发放相关药物",
             "hasHomeRehabilitation": 1,
             "realname": "蒋中树",
             "hasWeight": 0,
@@ -5348,6 +5358,9 @@ function GetPostDataMod() {
             "appetite": "",
             "siteId": 201
         };
+
+        objPat.storageList = []
+        objPat.storageList.push(JSON.stringify(ObjPic))
     }
     return objPat;
 
