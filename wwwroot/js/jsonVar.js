@@ -573,3 +573,62 @@ window.SaveDataTag = function (type) {
     })();
 
 data = { "machinename": "NOTEBOOK-HJY", "osuser": "Administrator", "ipv4": "192.168.56.1,192.168.33.56", "ipv6": "fe80::61ed:7c78:ba76:7b85%20,fe80::11ba:9406:8b3e:1149%10", "mac": "0A:00:27:00:00:14,9C:EB:E8:80:28:5F" }
+var str机器名 = "";
+var str用户名 = "";
+var str站点编号 = "";
+if (sessionStorage.ClientInfo) {
+    let objJtemp = JSON.parse(sessionStorage.ClientInfo);
+    if (objJtemp) {
+        str机器名 = objJtemp.machinename;
+    }
+}
+if (sessionStorage.UserBaseInfo) {
+    let objJtemp = JSON.parse(sessionStorage.UserBaseInfo);
+    if (objJtemp) {
+        str用户名 = objJtemp[0]["用户名"];
+    }
+}
+if (sessionStorage.UserOrgInfo) {
+    let objJtemp = JSON.parse(sessionStorage.UserOrgInfo);
+    if (objJtemp) {
+        str站点编号 = objJtemp.OrgId;
+    }
+}
+
+
+function readClientContext() {
+    const ctx = { machineName: "", userName: "", orgId: "" };
+
+    function safeParse(key) {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        try {
+            const val = JSON.parse(raw);
+            return (val && typeof val === "object") ? val : null;
+        } catch (e) {
+            console.warn("[readClientContext] 解析失败：" + key, e);
+            return null;
+        }
+    }
+
+    const clientInfo = safeParse("ClientInfo");
+    if (clientInfo && clientInfo.machinename) {
+        ctx.machineName = String(clientInfo.machinename);
+    }
+
+    const userInfo = safeParse("UserBaseInfo");
+    if (userInfo) {
+        const first = Array.isArray(userInfo) ? userInfo[0] : userInfo;
+        // 后台字段名为中文，此处保留原键名
+        if (first && first["用户名"]) {
+            ctx.userName = String(first["用户名"]);
+        }
+    }
+
+    const orgInfo = safeParse("UserOrgInfo");
+    if (orgInfo && orgInfo.OrgId) {
+        ctx.orgId = String(orgInfo.OrgId);
+    }
+
+    return ctx;
+}

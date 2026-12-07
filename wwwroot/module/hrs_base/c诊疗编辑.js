@@ -595,6 +595,11 @@ window.GetCitemSaveJsonPar = function () {
         parData.AccountName = userInfo.account_extend.登录人员姓名;
         parData.操作员id = Number(userInfo.account_extend.user_id);
     }
+    const regUser = readClientContext();
+    parData.用户名 = regUser.userName;
+    parData.机器名 = regUser.machineName;
+    parData.站点编号 = regUser.orgId;+
+
     parData.分类id = parseInt(_界面控件._项目分类.val() || 0);
     parData.诊疗类别 = _界面控件._诊疗类别.val();
     parData.名称 = _界面控件._名称.val();
@@ -1906,4 +1911,42 @@ window.CheckBeforeSave = function () {
         }
     }
     return { "OK": 1 };
+}
+
+//获取登陆相关信息
+function readClientContext() {
+    const ctx = { machineName: "", userName: "", orgId: "" };
+
+    function safeParse(key) {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        try {
+            const val = JSON.parse(raw);
+            return (val && typeof val === "object") ? val : null;
+        } catch (e) {
+            console.warn("[readClientContext] 解析失败：" + key, e);
+            return null;
+        }
+    }
+
+    const clientInfo = safeParse("ClientInfo");
+    if (clientInfo && clientInfo.machinename) {
+        ctx.machineName = String(clientInfo.machinename);
+    }
+
+    const userInfo = safeParse("UserBaseInfo");
+    if (userInfo) {
+        const first = Array.isArray(userInfo) ? userInfo[0] : userInfo;
+        // 后台字段名为中文，此处保留原键名
+        if (first && first["用户名"]) {
+            ctx.userName = String(first["用户名"]);
+        }
+    }
+
+    const orgInfo = safeParse("UserOrgInfo");
+    if (orgInfo && orgInfo.OrgId) {
+        ctx.orgId = String(orgInfo.OrgId);
+    }
+
+    return ctx;
 }
