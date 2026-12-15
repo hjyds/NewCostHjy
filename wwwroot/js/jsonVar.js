@@ -632,3 +632,35 @@ function readClientContext() {
 
     return ctx;
 }
+
+window.ReLoadTabDataInfo = function () {
+    let datRange = page.pageContent.ComponentList.get("com_x8iybkbdev").GetCurrentData();
+
+    let input = {
+        "resTypeId": "a2ce8a24-2549-4a9f-a880-a1d2fe32e8d6",
+        "viewId": "b6c9297a-dbcd-4a8e-ac5f-77efa9ef7223",
+        "row": 0,
+        "source": "资源类型",
+        "matching": [
+            { "relId": "01a25ec4-f7f7-71d1-b5d3-2087c791b233", "compare": "=", "val": datRange["d0c00753-b2b1-446a-ae5a-d3518eecff24"] },
+            { "relId": "01a25ec4-f7f8-767a-9282-f3f724519534", "compare": "=", "val": datRange["6eb1c72c-2ec7-460c-8803-40a8ca7362e7"] }
+        ],
+        "isOr": false
+    };
+
+    var loadIndex = layer.msg('查询中，请稍候…', {
+        icon: 16, shade: [0.3, '#000'], time: 0, scrollbar: false
+    });
+    //await new Promise(resolve => setTimeout(resolve, 10));
+    // 关键：让出一次事件循环，浏览器先画出遮罩，再进阻塞请求
+    setTimeout(function () {
+        try {
+            let ret = HrsServer.Post("/api/FormalResourceDetailRel/GetResourceDetailRelByResTypeIdAndViewId", JSON.stringify(input));
+            if (ret.Success) {                
+                $("[data-id='com_0r2zhdwxuzqj']")[0].firstElementChild.data = ret.Data;//根据查询结果刷新渲染表格视图数据展示
+            }
+        } finally {
+            layer.close(loadIndex);   // 异常也能关掉，不会永久卡住
+        }
+    }, 10);
+};
