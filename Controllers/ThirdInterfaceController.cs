@@ -171,7 +171,14 @@ namespace NewCostHjy.Controllers
                 if (!string.IsNullOrWhiteSpace(listrqs[0].eisai_item_id) && !string.IsNullOrWhiteSpace(listrqs[0].eisai_item_store_id))
                 {
                     eisai_Item_ListItems = zlhisInterfaceBLL.SPDItemsById(listrqs[0].eisai_item_id);
-                    eisai_Item_ListItem = eisai_Item_ListItems[0];
+                    if (eisai_Item_ListItems.Count == 0)
+                    {
+                        eisai_Item_ListItem = new Eisai_item_listItem();
+                        eisai_Item_ListItem.eisai_item_id = listrqs[0].eisai_item_id;
+                    } else
+                    {
+                        eisai_Item_ListItem = eisai_Item_ListItems[0];
+                    }
                     eisai_Item_ListItems = new List<Eisai_item_listItem>();
                     eisai_Item_ListItem.eisai_item_spec = "HPF-5Fr-2T-4-H 30cm";
                     eisai_Item_ListItem.eisai_item_store_id = listrqs[0].eisai_item_store_id;//库房和要传进来的保持一致

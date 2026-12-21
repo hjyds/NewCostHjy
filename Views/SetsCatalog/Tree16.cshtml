@@ -1,0 +1,32 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成套目录（类型16）</title>
+<link rel="stylesheet" href="~/module/setscatalog/tree16.css" asp-append-version="true" />
+</head>
+<body>
+<header>
+  <div class="hd">
+    <h1>成套目录 · 类型16 目录树</h1>
+    <span class="tag">数据源：诊疗分类目录_202612111657（类型=16，按 上级ID 层级读取）</span>
+  </div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="搜索名称 / 编码，例如 全院、02001、血液内科">
+    <div class="stat" id="stat">加载中…</div>
+    <button class="tgl" id="btnExpand">全部展开</button>
+    <button class="tgl" id="btnCollapse">全部收起</button>
+    <button class="tgl" id="btnReload">重新加载</button>
+  </div>
+</header>
+<main>
+  <div class="tree" id="tree"><div class="empty">加载中…</div></div>
+  <div class="detail" id="detail"><div class="empty">加载中…</div></div>
+</main>
+<script src="~/module/setscatalog/tree16.js" asp-append-version="true"></script>
+</body>
+</html>

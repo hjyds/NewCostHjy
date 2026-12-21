@@ -1,0 +1,30 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成套目录 · 全院/科室/人员</title>
+<link rel="stylesheet" href="~/module/setscatalog/setscatalog.css" asp-append-version="true" />
+</head>
+<body>
+<header>
+  <div class="hd">
+    <h1>成套目录 · 全院 / 科室 / 人员</h1>
+    <span class="tag">数据源：诊疗项目目录_202612111657 等快照表（后端实时取数）</span>
+  </div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="搜索分类 / 科室 / 姓名，例如 入院、口腔科、刘江涛">
+    <div class="stat" id="stat">加载中…</div>
+    <button class="tgl" id="btnReload">重新加载</button>
+  </div>
+</header>
+<main>
+  <div class="tree" id="tree"><div class="empty">加载中…</div></div>
+  <div class="detail" id="detail"><div class="empty">加载中…</div></div>
+</main>
+<script src="~/module/setscatalog/setscatalog.js" asp-append-version="true"></script>
+</body>
+</html>
