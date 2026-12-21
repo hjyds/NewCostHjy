@@ -211,6 +211,18 @@ namespace NewCostHjy.Controllers
             return Json(rootJCPT);
         }
 
+        /// <summary>
+        /// SPD卫材同步接口（对外固定地址版），POST http://ip:port/stddService-sync
+        /// 逻辑与 StddService_Sync 完全一致，直接复用其实现（日志、SPD库存查询、批次拆分等行为不变）
+        /// </summary>
+        /// <param name="paraIn">与 StddService_Sync 相同的入参报文</param>
+        /// <returns></returns>
+        [HttpPost("/stddService-sync")]
+        public IActionResult StddService_Sync_Lower([FromBody] dynamic paraIn)
+        {
+            return StddService_Sync(paraIn);
+        }
+
         //公司环境
         //数据处理平台 电子处方目录  http://192.168.2.70:8090/GetDrugInfo	1
         //数据处理平台 电子处方上传  http://192.168.2.70:8090/UploadPrescription	1
