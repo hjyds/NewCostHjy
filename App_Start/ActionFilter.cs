@@ -1,19 +1,50 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace NewCostHjy.App_Start {
+    /// <summary>
+    /// 统一返回格式过滤器：把接口返回值包装成 { Code, Success, Msg, Data }
+    /// </summary>
     public class ActionFilter : ActionFilterAttribute {
-        private readonly string sessionKey = "_thisWebApiOnActionMonitorLog_";
-         
         /// <summary>
-        /// api执行后
+        /// 改动1 保持原格式、不做包装的完整路径（忽略大小写，无需再 ToUpper）
         /// </summary>
-        /// <param name="actionContext"></param>
-        public override void OnActionExecuted(ActionExecutedContext actionContext) {
-            base.OnActionExecuted(actionContext);
-             
-        }
+        private static readonly HashSet<string> RawRequestPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+            "/LOGIN/GETTOKENTOZLHIS",
+            "/AIOINTERFACE/USERAUTH",
+            "/MRHOMEMANAGEMENT/GETPAGERECODEINFO",
+            "/REPORT/GETPATIENTREPORTLIST",
+            "/API/USER/TOKEN",
+            "/REPORT/ISCANWRITE",
+            "/REPORT/WRITEIDENTIFY",
+            "/API/INTERFACEPROCESS/GETSTATICRULE",
+            "/API/THIRDINTERFACE/INTFCSAVEREQUESTOTHERS",
+            "/API/THIRDINTERFACE/STDDSERVICE_SYNC",
+            "/STDDSERVICE-SYNC",
+            "/API/BASEAPI/GETCHECKDATA",
+            "/API/BASEAPI/GETCHECKDATABYOUT",
+            "/API/BASEAPI/HISRULECHECKAPI"
+        };
+
+        /// <summary>
+        /// 改动1 路径中包含这些片段即保持原格式（忽略大小写）
+        /// </summary>
+        private static readonly string[] RawPathSegments = {
+            "/bh/",
+            "/MedOperatoin/",
+            "/MrHomeManagement/",
+            "API/BASEAPI/GETTHIRDP",
+            "API/THIRDINTERFACE/",
+            "DRUGCORRECT/",
+            "INFORMEDCONSENT/",
+            "/API/ZLHISINTERFACE/CHECKNEWBILL",
+            "/API/INTERFACEPROCESS/",
+            "GETREMOTECONSULTATIONMANAGEURL"
+        };
 
         /// <summary>
         /// 数据返回前统一返回格式
@@ -21,82 +52,82 @@ namespace NewCostHjy.App_Start {
         /// <param name="context"></param>
         public override void OnResultExecuting(ResultExecutingContext context) {
             base.OnResultExecuting(context);
-            if (context.HttpContext.Request.Path.Value.Contains("/bh/")) {
+
+            string path = context.HttpContext.Request.Path.Value ?? string.Empty;
+
+            // 改动2 豁免判断统一前置，单一出口，替代原来分散在三处的 return
+            if (NeedRawResponse(path)) {
                 return;
             }
 
-            //if (context.HttpContext.Request.ContentType.IndexOf("text/plain") > -1)
-            //{
-            //    using (var reader = new StreamReader(context.HttpContext.Request.Body))
-            //    {
-            //        var body = reader.ReadToEndAsync();
-            //        // 将读取的内容保存到HttpContext的某个位置，比如Items中
-            //        context.HttpContext.Items["RequestBody"] = body;
-            //        // 如果在后续的中间件或过滤器中需要再次读取请求体，需要设置请求体的位置
-            //        //context.HttpContext.Request.Body.Position = 0;
-            //    }
-            //}
+            // 改动3 模式匹配替代 is + as 的重复转换
+            if (context.Result is JsonResult jsonResult) {
+                context.Result = WrapJsonResult(jsonResult);
+                return;
+            }
 
-            if (context.Result is JsonResult) {
-                var objectResult = context.Result as JsonResult;
-                if (objectResult.Value == null) {
-                    context.Result = new ObjectResult(new { Code = 404, Msg = "无效返回值", Success = false });
-                } else if (objectResult.StatusCode == 401) {
-                    dynamic retValue = JsonConvert.DeserializeObject(JsonConvert.SerializeObject(objectResult.Value));
-                    if (retValue.Success != null && retValue.Msg != null) {
-                        context.Result = new ObjectResult(new { Code = 401, Success = false, Msg = "访问需要身份验证" + retValue.Msg, Data = retValue });
-                    }
-                } else {
+            if (context.Result is ObjectResult objectResult) {
+                context.Result = Success(objectResult.Value);
+                return;
+            }
 
-                    string apiName = context.HttpContext.Request.Path.Value;
+            if (context.Result is EmptyResult) {
+                context.Result = Fail(404, "未找到资源");
+            }
 
-                    if (apiName.Contains("/MedOperatoin/") || apiName.Contains("/MrHomeManagement/"))
-                    {
-                        return;
-                    }
+            // ContentResult / FileResult / RedirectResult 等：原样返回
+        }
 
-                    apiName = apiName.ToUpper();
+        /// <summary>
+        /// JsonResult 的包装规则（null / 401 / 正常）
+        /// </summary>
+        private static IActionResult WrapJsonResult(JsonResult jsonResult) {
+            if (jsonResult.Value == null) {
+                return Fail(404, "无效返回值");
+            }
 
-                    if (apiName == "/LOGIN/GETTOKENTOZLHIS"
-                        || apiName == "/AIOINTERFACE/USERAUTH") {
-                        //这些小写的返回格式
-                        context.Result = new ObjectResult(new { code = 200, success = true, msg = "", data = objectResult.Value });
-                        return;
-                    } else if (apiName == "/MRHOMEMANAGEMENT/GETPAGERECODEINFO"
-                        || apiName == "/REPORT/GETPATIENTREPORTLIST"
-                        || apiName == "/API/USER/TOKEN"
-                        || apiName == "/REPORT/ISCANWRITE"
-                        || apiName == "/REPORT/WRITEIDENTIFY"
-                        || apiName == "/API/INTERFACEPROCESS/GETSTATICRULE"
-                        || apiName == "/API/THIRDINTERFACE/INTFCSAVEREQUESTOTHERS"
-                        || apiName == "/API/THIRDINTERFACE/STDDSERVICE_SYNC"
-                        || apiName == "/API/BASEAPI/GETCHECKDATA"
-                        || apiName == "/API/BASEAPI/GETCHECKDATABYOUT"
-                        || apiName == "/API/BASEAPI/HISRULECHECKAPI"
-                        || apiName.IndexOf("API/BASEAPI/GETTHIRDP")>-1
-                        || apiName.IndexOf("API/THIRDINTERFACE/") > -1
-                        || apiName.IndexOf("DRUGCORRECT/") > -1
-                        || apiName.IndexOf("INFORMEDCONSENT/") > -1
-                        || apiName.IndexOf("/API/ZLHISINTERFACE/CHECKNEWBILL") > -1
-                        || apiName.IndexOf("/API/INTERFACEPROCESS/") > -1
-                        || apiName.IndexOf("GETREMOTECONSULTATIONMANAGEURL") > -1
-
-                        ) {
-                        //这些接口原格式返回
-                        return;
-                    } else {
-                        context.Result = new ObjectResult(new { Code = 200, Success = true, Msg = "", Data = objectResult.Value });
-                    }
+            if (jsonResult.StatusCode == StatusCodes.Status401Unauthorized) {
+                // 改动4 用 JObject 直接取字段，去掉 Serialize + Deserialize 的 dynamic 往返
+                var retValue = JObject.FromObject(jsonResult.Value);
+                string msg = retValue.Value<string>("Msg");
+                if (retValue["Success"] != null && msg != null) {
+                    return new ObjectResult(new { Code = 401, Success = false, Msg = "访问需要身份验证" + msg, Data = jsonResult.Value });
                 }
-            } else if (context.Result is ObjectResult) {
-                var objectResult = context.Result as ObjectResult;
-                context.Result = new ObjectResult(new { Code = 200, Success = true, Msg = "", Data = objectResult.Value });
-
-            } else if (context.Result is EmptyResult) {
-                context.Result = new ObjectResult(new { Code = 404, Msg = "未找到资源", Success = false });
-            } else if (context.Result is ContentResult) {
-                return;
+                return jsonResult;   // 401 但取不到 Msg：原样返回（与原逻辑一致）
             }
-        } 
+
+            return Success(jsonResult.Value);
+        }
+
+        /// <summary>
+        /// 是否需要保持原始返回格式
+        /// </summary>
+        private static bool NeedRawResponse(string path) {
+            if (RawRequestPaths.Contains(path)) {
+                return true;
+            }
+
+            for (int i = 0; i < RawPathSegments.Length; i++) {
+                if (path.IndexOf(RawPathSegments[i], StringComparison.OrdinalIgnoreCase) >= 0) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 统一的成功返回体
+        /// </summary>
+        private static ObjectResult Success(object data) {
+            return new ObjectResult(new { Code = 200, Success = true, Msg = "", Data = data });
+        }
+
+        /// <summary>
+        /// 统一的失败返回体
+        /// </summary>
+        private static ObjectResult Fail(int code, string msg) {
+            return new ObjectResult(new { Code = code, Msg = msg, Success = false });
+        }
     }
 }
